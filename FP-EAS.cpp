@@ -9,6 +9,11 @@ struct node {
     node* next;
 };
 
+// MENU 6: Queue array kapasitas 100, isinya ID
+const int CAP = 100;
+string queueArr[CAP];
+int qFront = 0, qRear = 0, qCount = 0;
+
 void tambahTiket(node*& head, string ticketId, string probDesc, string reporterName, string Category, int Duration, int Priority){
     
     node* current = head;
@@ -163,6 +168,74 @@ void deletePending(node*& head, string ticketId) {
     cout << "Tiket berhasil dihapus!" << endl;
 }
 
+//Fungsi bantu cari tiket pakai ID (dipakai Menu 5 dan 6) 
+node* findTicketById(node* head, string ticketId) {
+    node* curr = head;
+    while (curr != nullptr) {
+        if (curr->ticketId == ticketId) return curr;
+        curr = curr->next;
+    }
+    return nullptr;
+}
+
+// Fungsi bantu push ke queue (dipakai Menu 6)
+void pushToQueue(node* target) {
+    if (target->Status != "PENDING") {
+        cout << "[Gagal] Tiket sudah berada di antrean atau sudah selesai (Status: "
+             << target->Status << ")." << endl;
+        return;
+    }
+
+    if (qCount == CAP) {
+        cout << "[Gagal] Antrean penuh." << endl;
+        return;
+    }
+
+    target->Status = "QUEUED";
+
+    queueArr[qRear] = target->ticketId;
+    qRear = (qRear + 1) % CAP;
+    qCount++;
+
+    cout << ">> Tiket #" << target->ticketId << " berhasil masuk ke antrean pemrosesan." << endl;
+}
+
+// Menu 5: Mencari tiket berdasarkan ID
+void searchTicket(node* head) {
+    string ticketId;
+    cout << "Masukkan Ticket ID yang dicari: ";
+    getline(cin, ticketId);
+
+    node* target = findTicketById(head, ticketId);
+    if (target == nullptr) {
+        cout << "[Info] Tiket dengan ID #" << ticketId << " tidak ditemukan." << endl;
+        return;
+    }
+
+    cout << "\n--- Detail Tiket #" << target->ticketId << " ---\n"
+         << "Pelapor   : " << target->reporterName << "\n"
+         << "Masalah   : " << target->probDesc << "\n"
+         << "Kategori  : " << target->Category << "\n"
+         << "Prioritas : " << target->Priority << "\n"
+         << "Durasi    : " << target->Duration << " menit\n"
+         << "Status    : " << target->Status << "\n";
+}
+
+//  Menu 6: Memasukkan tiket ke antrean (Enqueue - FIFO)
+void enqueueTicket(node* head) {
+    string ticketId;
+    cout << "Masukkan Ticket ID untuk dimasukkan ke antrean: ";
+    getline(cin, ticketId);
+
+    node* target = findTicketById(head, ticketId);
+    if (target == nullptr) {
+        cout << "[Error] Tiket tidak ditemukan." << endl;
+        return;
+    }
+
+    pushToQueue(target);
+}
+
 int main(){
     node* head = nullptr;
     int pilihan;
@@ -173,6 +246,8 @@ int main(){
         cout << "2. Tampil tiket pending" << endl;
         cout << "3. Ubah tiket pending" << endl;
         cout << "4. Hapus tiket pending" << endl;
+        cout << "5. Cari tiket berdasarkan ID" << endl;          // TAMBAHAN
+        cout << "6. Masukkan tiket ke antrean" << endl;          // TAMBAHAN
         cout << "0. Keluar" << endl;
         cout << "Pilihan: ";
         cin >> pilihan;
@@ -224,6 +299,12 @@ int main(){
             cout << "Ticket ID: ";
             getline(cin, ticketId);
             deletePending(head, ticketId);
+        }
+        else if (pilihan == 5) {                                  
+            searchTicket(head);
+        }
+        else if (pilihan == 6) {                                  
+            enqueueTicket(head);
         }
 
     } while (pilihan != 0);
