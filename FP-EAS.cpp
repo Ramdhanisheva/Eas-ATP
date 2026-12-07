@@ -36,7 +36,7 @@ void tambahTiket(node*& head, string ticketId, string probDesc, string reporterN
     head = newNode;
 
 }
-
+    
 void tampilTiket(node* head){
     node* current = head;
 
