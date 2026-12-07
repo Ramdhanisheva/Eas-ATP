@@ -95,8 +95,6 @@ void ubahPending(node* head, string ticketId) {
     cout << "Duration baru     : ";
     cin >> Duration;
 
-    if (cin.eof()) return;
-
     if (cin.fail()) {
         cin.clear();
         cin.ignore(1000, '\n');
@@ -113,8 +111,6 @@ void ubahPending(node* head, string ticketId) {
 
     cout << "Priority baru (1-3): ";
     cin >> Priority;
-
-    if (cin.eof()) return;
 
     if (cin.fail()) {
         cin.clear();
@@ -303,10 +299,6 @@ int main(){
         cout << "0. Keluar" << endl;
         cout << "Pilihan: ";
         cin >> pilihan;
-
-        if (cin.eof()) {
-            break;
-        }
 
         if (cin.fail()) {
             cin.clear();
