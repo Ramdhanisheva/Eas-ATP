@@ -4,18 +4,18 @@
 using namespace std;
 
 struct node {
-    int Duration, Priority; 
+    int Duration, Priority;
     string ticketId, reporterName, probDesc, Category, Status;
     node* next;
 };
 
-// MENU 6: Queue array kapasitas 100, isinya ID
+// MENU 6, 7, 8: Queue array kapasitas 100, isinya ID
 const int CAP = 100;
 string queueArr[CAP];
 int qFront = 0, qRear = 0, qCount = 0;
 
 void tambahTiket(node*& head, string ticketId, string probDesc, string reporterName, string Category, int Duration, int Priority){
-    
+
     node* current = head;
 
     while (current != nullptr) {
@@ -168,7 +168,7 @@ void deletePending(node*& head, string ticketId) {
     cout << "Tiket berhasil dihapus!" << endl;
 }
 
-//Fungsi bantu cari tiket pakai ID (dipakai Menu 5 dan 6) 
+//Fungsi bantu cari tiket pakai ID (dipakai Menu 5 dan 6)
 node* findTicketById(node* head, string ticketId) {
     node* curr = head;
     while (curr != nullptr) {
@@ -236,6 +236,56 @@ void enqueueTicket(node* head) {
     pushToQueue(target);
 }
 
+// Menu 7: Memproses tiket berikutnya hingga selesai (Dequeue)
+void processNextTicket(node* head){
+    if(qCount == 0){
+        cout << "[Info] Antrean pemrosesan kosong." << endl;
+        return;
+    }
+
+    string currentId = queueArr[qFront];
+    qFront = (qFront + 1) % CAP;
+    qCount--;
+
+    node* processedTicket = findTicketById(head, currentId);
+
+    if (processedTicket != nullptr) {
+        processedTicket->Status = "COMPLETED";
+
+        // panggil pushStack(processedTicket) untuk menu 9 (Stack/History) di sini
+
+        cout << ">> Memproses & Menyelesaikan Tiket #" << processedTicket->ticketId
+             << " (" << processedTicket->reporterName << " - "
+             << processedTicket->probDesc << ") [Estimasi: "
+             << processedTicket->Duration << " menit]." << endl;
+    } else {
+        cout << "[Error] Data tiket #" << currentId << " tidak ditemukan di sistem." << endl;
+    }
+}
+
+// Menu 8: Menampilkan antrean tiket
+void displayQueue(node* head){
+    if(qCount == 0){
+        cout << "[Info] Antrean saat ini kosong." << endl;
+        return;
+    }
+
+    cout << "\n=== ANTREAN PEMROSESAN TIKET ===" << endl;
+    for (int i = 0; i < qCount; i++) {
+        int idx = (qFront + i) % CAP;
+        string currentId = queueArr[idx];
+
+        node* t = findTicketById(head, currentId);
+        if (t != nullptr) {
+            cout << (i + 1) << ". ID: #" << t->ticketId
+                 << " | Pelapor: " << t->reporterName
+                 << " | Masalah: " << t->probDesc
+                 << " | Durasi: " << t->Duration << " menit" << endl;
+        }
+    }
+    cout << "================================" << endl;
+}
+
 int main(){
     node* head = nullptr;
     int pilihan;
@@ -246,14 +296,16 @@ int main(){
         cout << "2. Tampil tiket pending" << endl;
         cout << "3. Ubah tiket pending" << endl;
         cout << "4. Hapus tiket pending" << endl;
-        cout << "5. Cari tiket berdasarkan ID" << endl;          // TAMBAHAN
-        cout << "6. Masukkan tiket ke antrean" << endl;          // TAMBAHAN
+        cout << "5. Cari tiket berdasarkan ID" << endl;
+        cout << "6. Masukkan tiket ke antrean" << endl;
+        cout << "7. Proses Tiket Berikutnya" << endl;
+        cout << "8. Tampilkan Antrean Tiket" << endl;
         cout << "0. Keluar" << endl;
         cout << "Pilihan: ";
         cin >> pilihan;
 
         if (cin.eof()) {
-            break;  
+            break;
         }
 
         if (cin.fail()) {
@@ -300,11 +352,17 @@ int main(){
             getline(cin, ticketId);
             deletePending(head, ticketId);
         }
-        else if (pilihan == 5) {                                  
+        else if (pilihan == 5) {
             searchTicket(head);
         }
-        else if (pilihan == 6) {                                  
+        else if (pilihan == 6) {
             enqueueTicket(head);
+        }
+        else if (pilihan == 7) {
+            processNextTicket(head);
+        }
+        else if (pilihan == 8) {
+            displayQueue(head);
         }
 
     } while (pilihan != 0);
