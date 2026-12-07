@@ -75,42 +75,52 @@ void ubahPending(node* head, string ticketId) {
         return;
     }
 
-    string probDesc, reporterName, Category, sisa;
+    string probDesc, reporterName, Category;
     int Duration, Priority;
 
     cout << "Problem baru      : ";
     if (!getline(cin, probDesc)) return;
+
     cout << "Reporter baru     : ";
     if (!getline(cin, reporterName)) return;
+
     cout << "Category baru     : ";
     if (!getline(cin, Category)) return;
 
     cout << "Duration baru     : ";
-    if (!(cin >> Duration)) {
-        if (!cin.eof()) {
-            cin.clear();
-            getline(cin, sisa);
-        }
-        cout << "Durasi tidak valid!" << endl;
+    cin >> Duration;
+
+    if (cin.eof()) return;
+
+    if (cin.fail()) {
+        cin.clear();
+        cin.ignore(1000, '\n');
+        cout << "Input tidak valid!" << endl;
         return;
     }
-    getline(cin, sisa);
-    if (Duration <= 0 || sisa.find_first_not_of(" \t\r") != string::npos) {
+
+    cin.ignore(1000, '\n');
+
+    if (Duration <= 0) {
         cout << "Durasi tidak valid!" << endl;
         return;
     }
 
     cout << "Priority baru (1-3): ";
-    if (!(cin >> Priority)) {
-        if (!cin.eof()) {
-            cin.clear();
-            getline(cin, sisa);
-        }
-        cout << "Priority tidak valid!" << endl;
+    cin >> Priority;
+
+    if (cin.eof()) return;
+
+    if (cin.fail()) {
+        cin.clear();
+        cin.ignore(1000, '\n');
+        cout << "Input tidak valid!" << endl;
         return;
     }
-    getline(cin, sisa);
-    if (Priority < 1 || Priority > 3 || sisa.find_first_not_of(" \t\r") != string::npos) {
+
+    cin.ignore(1000, '\n');
+
+    if (Priority < 1 || Priority > 3) {
         cout << "Priority tidak valid!" << endl;
         return;
     }
