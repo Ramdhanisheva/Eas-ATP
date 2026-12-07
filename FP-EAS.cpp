@@ -58,6 +58,101 @@ void tampilTiket(node* head){
     }
 }
 
+void ubahPending(node* head, string ticketId) {
+    node* current = head;
+
+    while (current != nullptr && current->ticketId != ticketId) {
+        current = current->next;
+    }
+
+    if (current == nullptr) {
+        cout << "Tiket tidak ditemukan!" << endl;
+        return;
+    }
+
+    if (current->Status != "PENDING") {
+        cout << "Tiket tidak bisa diubah!" << endl;
+        return;
+    }
+
+    string probDesc, reporterName, Category, sisa;
+    int Duration, Priority;
+
+    cout << "Problem baru      : ";
+    if (!getline(cin, probDesc)) return;
+    cout << "Reporter baru     : ";
+    if (!getline(cin, reporterName)) return;
+    cout << "Category baru     : ";
+    if (!getline(cin, Category)) return;
+
+    cout << "Duration baru     : ";
+    if (!(cin >> Duration)) {
+        if (!cin.eof()) {
+            cin.clear();
+            getline(cin, sisa);
+        }
+        cout << "Durasi tidak valid!" << endl;
+        return;
+    }
+    getline(cin, sisa);
+    if (Duration <= 0 || sisa.find_first_not_of(" \t\r") != string::npos) {
+        cout << "Durasi tidak valid!" << endl;
+        return;
+    }
+
+    cout << "Priority baru (1-3): ";
+    if (!(cin >> Priority)) {
+        if (!cin.eof()) {
+            cin.clear();
+            getline(cin, sisa);
+        }
+        cout << "Priority tidak valid!" << endl;
+        return;
+    }
+    getline(cin, sisa);
+    if (Priority < 1 || Priority > 3 || sisa.find_first_not_of(" \t\r") != string::npos) {
+        cout << "Priority tidak valid!" << endl;
+        return;
+    }
+
+    current->probDesc = probDesc;
+    current->reporterName = reporterName;
+    current->Category = Category;
+    current->Duration = Duration;
+    current->Priority = Priority;
+
+    cout << "Tiket berhasil diubah!" << endl;
+}
+
+void deletePending(node*& head, string ticketId) {
+    node* current = head;
+    node* prev = nullptr;
+
+    while (current != nullptr && current->ticketId != ticketId) {
+        prev = current;
+        current = current->next;
+    }
+
+    if (current == nullptr) {
+        cout << "Tiket tidak ditemukan!" << endl;
+        return;
+    }
+
+    if (current->Status != "PENDING") {
+        cout << "Tiket tidak bisa dihapus!" << endl;
+        return;
+    }
+
+    if (prev == nullptr) {
+        head = current->next;
+    } else {
+        prev->next = current->next;
+    }
+
+    delete current;
+    cout << "Tiket berhasil dihapus!" << endl;
+}
+
 int main(){
     node* head = nullptr;
     int pilihan;
@@ -66,6 +161,8 @@ int main(){
         cout << "\n=== MENU TIKET ===" << endl;
         cout << "1. Tambah tiket" << endl;
         cout << "2. Tampil tiket pending" << endl;
+        cout << "3. Ubah tiket pending" << endl;
+        cout << "4. Hapus tiket pending" << endl;
         cout << "0. Keluar" << endl;
         cout << "Pilihan: ";
         cin >> pilihan;
@@ -105,6 +202,18 @@ int main(){
         }
         else if (pilihan == 2) {
             tampilTiket(head);
+        }
+        else if (pilihan == 3) {
+            string ticketId;
+            cout << "Ticket ID: ";
+            getline(cin, ticketId);
+            ubahPending(head, ticketId);
+        }
+        else if (pilihan == 4) {
+            string ticketId;
+            cout << "Ticket ID: ";
+            getline(cin, ticketId);
+            deletePending(head, ticketId);
         }
 
     } while (pilihan != 0);
