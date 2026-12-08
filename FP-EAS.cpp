@@ -9,7 +9,7 @@ struct node {
     node* next;
 };
 
-// MENU 6, 7, 8: Queue array kapasitas 100, isinya ID
+// MENU 6, 7, 8: Queue array kapasitas 100, isinya ID//
 const int CAP = 100;
 string queueArr[CAP];
 int qFront = 0, qRear = 0, qCount = 0;
