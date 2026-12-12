@@ -327,6 +327,33 @@ void tampilQueue(node* head) {
     }
 }
 
+void tampilRiwayat(node* head) {
+    if (top == -1) {
+        cout << "Riwayat penyelesaian kosong!" << endl;
+        return;
+    }
+
+    cout << "\n===== RIWAYAT PENYELESAIAN (TERBARU -> TERLAMA) =====" << endl;
+
+    int nomor = 1;
+    for (int i = top; i >= 0; i--) {
+        node* hasil = search(head, stack[i]);
+
+        if (hasil != nullptr) {
+            cout << "Riwayat ke-" << nomor << endl;
+            cout << "Ticket ID           : " << hasil->ticketId << endl;
+            cout << "Reporter Name       : " << hasil->reporterName << endl;
+            cout << "Problem Description : " << hasil->probDesc << endl;
+            cout << "Category            : " << hasil->Category << endl;
+            cout << "Priority            : " << hasil->Priority << endl;
+            cout << "Estimated Duration  : " << hasil->Duration << " menit" << endl;
+            cout << "Status              : " << hasil->Status << endl;
+            cout << "-----------------------------------" << endl;
+        }
+        nomor++;
+    }
+}
+
 int main() {
     node* head = nullptr;
 
@@ -346,6 +373,7 @@ int main() {
         cout << "6. Masukkan tiket ke antrean" << endl;
         cout << "7. Proses tiket berikutnya" << endl;
         cout << "8. Tampilkan antrean tiket" << endl;
+        cout << "9. Tampilkan riwayat penyelesaian" << endl;
         cout << "0. Keluar" << endl;
         cout << "========================================" << endl;
         cout << "Pilih menu: ";
@@ -442,6 +470,10 @@ int main() {
 
             case 8:
                 tampilQueue(head);
+                break;
+
+            case 9:
+                tampilRiwayat(head);
                 break;
 
             case 0:
