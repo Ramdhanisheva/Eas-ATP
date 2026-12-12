@@ -354,6 +354,44 @@ void tampilRiwayat(node* head) {
     }
 }
 
+void undoTiket(node* head) {
+    if (top == -1) {
+        cout << "Riwayat kosong, tidak ada yang bisa di-undo!" << endl;
+        return;
+    }
+
+    if ((rear + 1) % 100 == front) {
+        cout << "Antrean penuh, undo dibatalkan!" << endl;
+        return;
+    }
+
+    string ticketId = stack[top];
+    node* hasil = search(head, ticketId);
+
+    if (hasil == nullptr) {
+        cout << "Tiket tidak ditemukan!" << endl;
+        return;
+    }
+
+    if (hasil->Status != "COMPLETED") {
+        cout << "Tiket tidak bisa di-undo!" << endl;
+        return;
+    }
+
+    top--;
+
+    if (front == -1) {
+        front = 0;
+    }
+
+    rear = (rear + 1) % 100;
+    queue[rear] = ticketId;
+
+    hasil->Status = "QUEUED";
+
+    cout << "Tiket " << ticketId << " dikembalikan ke antrean!" << endl;
+}
+
 int main() {
     node* head = nullptr;
 
@@ -374,6 +412,7 @@ int main() {
         cout << "7. Proses tiket berikutnya" << endl;
         cout << "8. Tampilkan antrean tiket" << endl;
         cout << "9. Tampilkan riwayat penyelesaian" << endl;
+        cout << "10. Undo penyelesaian terakhir" << endl;
         cout << "0. Keluar" << endl;
         cout << "========================================" << endl;
         cout << "Pilih menu: ";
