@@ -20,6 +20,10 @@ int top = -1;
 
 void tambahTiket(node*& head, string ticketId, string probDesc, string reporterName, string Category, int Duration, int Priority){
 
+    if (ticketId.empty()) {
+        cout << "Ticket ID tidak boleh kosong!" << endl;
+        return;
+    }
     node* current = head;
 
     while (current != nullptr) {
@@ -43,6 +47,7 @@ void tambahTiket(node*& head, string ticketId, string probDesc, string reporterN
 
     node* newNode = new node {Duration, Priority, ticketId, reporterName, probDesc, Category, "PENDING", head};
     head = newNode;
+    cout << "Tiket berhasil ditambahkan!" << endl;
 
 }
     
@@ -72,7 +77,7 @@ void tampilTiket(node* head){
         current = current->next;
         i++;
     }
-    cout << "Jumlah Tiket : " << i;
+    cout << "Jumlah Tiket : " << i << endl;
 }
 
 void ubahPending(node* head, string ticketId) {
@@ -382,6 +387,7 @@ int main(){
             cin.clear();
             cin.ignore(1000, '\n');
             cout << "Input tidak valid!" << endl;
+            pilihan = -1;
             continue;
         }
 
@@ -400,9 +406,19 @@ int main(){
             cout << "Category     : ";
             getline(cin, Category);
             cout << "Duration     : ";
-            cin >> Duration;
+            if (!(cin >> Duration)) {
+                cin.clear();
+                cin.ignore(1000, '\n');
+                cout << "Duration harus berupa angka!" << endl;
+                continue;
+            }
             cout << "Priority(1-3): ";
-            cin >> Priority;
+            if (!(cin >> Priority)) {
+                cin.clear();
+                cin.ignore(1000, '\n');
+                cout << "Priority harus berupa angka!" << endl;
+                continue;
+            }
             cin.ignore(1000, '\n');
 
             tambahTiket(head, ticketId, probDesc, reporterName, Category, Duration, Priority);
@@ -439,6 +455,9 @@ int main(){
         }
         else if (pilihan == 10) {
             undoTiket(head);
+        }
+        else if (pilihan != 0) {
+            cout << "Pilihan tidak valid!" << endl;
         }
 
     } while (pilihan != 0);
