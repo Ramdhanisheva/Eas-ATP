@@ -18,6 +18,7 @@ int qFront = 0, qRear = 0, qCount = 0;
 string stackArr[CAP];
 int top = -1;
 
+// Menu 1: Menambahkan tiket baru
 void tambahTiket(node*& head, string ticketId, string probDesc, string reporterName, string Category, int Duration, int Priority){
 
     if (ticketId.empty()) {
@@ -50,7 +51,8 @@ void tambahTiket(node*& head, string ticketId, string probDesc, string reporterN
     cout << "Tiket berhasil ditambahkan!" << endl;
 
 }
-    
+
+// Menu 2: Menampilkan seluruh tiket
 void tampilTiket(node* head){
     node* current = head;
 
@@ -80,6 +82,7 @@ void tampilTiket(node* head){
     cout << "Jumlah Tiket : " << i << endl;
 }
 
+// Menu 3: Mengubah tiket berstatus PENDING
 void ubahPending(node* head, string ticketId) {
     node* current = head;
 
@@ -152,6 +155,7 @@ void ubahPending(node* head, string ticketId) {
     cout << "Tiket berhasil diubah!" << endl;
 }
 
+// Menu 4: Menghapus tiket berstatus PENDING
 void deletePending(node*& head, string ticketId) {
     node* current = head;
     node* prev = nullptr;
@@ -305,6 +309,7 @@ void displayQueue(node* head){
     cout << "================================" << endl;
 }
 
+// Menu 9: Menampilkan riwayat penyelesaian (terbaru ke terlama)
 void tampilRiwayat(node* head) {
     if (top == -1) {
         cout << "[Info] Riwayat penyelesaian kosong." << endl;
@@ -328,6 +333,7 @@ void tampilRiwayat(node* head) {
     cout << "=================================================" << endl;
 }
 
+// Menu 10: Membatalkan penyelesaian terakhir dan mengantrekan ulang (Undo)
 void undoTiket(node* head) {
     if (top == -1) {
         cout << "[Info] Riwayat kosong, tidak ada yang bisa di-undo." << endl;
@@ -470,6 +476,36 @@ void sortByDuration(node* head) {
     cout << ">> Data tiket berhasil diurutkan berdasarkan Durasi (Ascending)." << endl;
 }
 
+// Menu 13: Menghitung jumlah tiket selesai (Rekursif)
+int hitungTiketSelesai(node* current) {
+    // Base case: akhir list atau list kosong
+    if (current == nullptr) {
+        return 0;
+    }
+
+    int nilaiTiketIni = 0;
+    if (current->Status == "COMPLETED") {
+        nilaiTiketIni = 1;
+    }
+
+    return nilaiTiketIni + hitungTiketSelesai(current->next);
+}
+
+// Menu 14: Menghitung total estimasi durasi tiket belum selesai (Rekursif)
+int hitungDurasiBelumSelesai(node* current) {
+    // Base case: akhir list atau list kosong
+    if (current == nullptr) {
+        return 0;
+    }
+
+    int durasiTiketIni = 0;
+    if (current->Status != "COMPLETED") {
+        durasiTiketIni = current->Duration;
+    }
+
+    return durasiTiketIni + hitungDurasiBelumSelesai(current->next);
+}
+
 int main(){
     node* head = nullptr;
     int pilihan;
@@ -488,6 +524,8 @@ int main(){
         cout << "10. Undo Penyelesaian Terakhir" << endl;
         cout << "11. Mengurutkan Berdasarkan Angka Priority" << endl;
         cout << "12. Mengurutkan Berdasarkan Duration" << endl;
+        cout << "13. Menghitung Jumlah Tiket Selesai" << endl;
+        cout << "14. Menghitung Total Durasi Tiket Belum Selesai" << endl;
         cout << "0. Keluar" << endl;
         cout << "Pilihan: ";
         cin >> pilihan;
@@ -502,6 +540,7 @@ int main(){
 
         cin.ignore(1000, '\n');
 
+        // Menu 1
         if (pilihan == 1) {
             string ticketId, probDesc, reporterName, Category;
             int Duration, Priority;
@@ -532,44 +571,65 @@ int main(){
 
             tambahTiket(head, ticketId, probDesc, reporterName, Category, Duration, Priority);
         }
+        // Menu 2
         else if (pilihan == 2) {
             tampilTiket(head);
         }
+        // Menu 3
         else if (pilihan == 3) {
             string ticketId;
             cout << "Ticket ID: ";
             getline(cin, ticketId);
             ubahPending(head, ticketId);
         }
+        // Menu 4
         else if (pilihan == 4) {
             string ticketId;
             cout << "Ticket ID: ";
             getline(cin, ticketId);
             deletePending(head, ticketId);
         }
+        // Menu 5
         else if (pilihan == 5) {
             searchTicket(head);
         }
+        // Menu 6
         else if (pilihan == 6) {
             enqueueTicket(head);
         }
+        // Menu 7
         else if (pilihan == 7) {
             processNextTicket(head);
         }
+        // Menu 8
         else if (pilihan == 8) {
             displayQueue(head);
         }
+        // Menu 9
         else if (pilihan == 9) {
             tampilRiwayat(head);
         }
+        // Menu 10
         else if (pilihan == 10) {
             undoTiket(head);
         }
+        // Menu 11
         else if (pilihan == 11) {
             sortByPriority(head);
         }
+        // Menu 12
         else if (pilihan == 12) {
             sortByDuration(head);
+        }
+        // Menu 13
+        else if (pilihan == 13) {
+            int jumlahSelesai = hitungTiketSelesai(head);
+            cout << "Jumlah tiket selesai: " << jumlahSelesai << endl;
+        }
+        // Menu 14
+        else if (pilihan == 14) {
+            int totalDurasi = hitungDurasiBelumSelesai(head);
+            cout << "Total durasi tiket belum selesai: " << totalDurasi << " menit" << endl;
         }
         else if (pilihan != 0) {
             cout << "Pilihan tidak valid!" << endl;
