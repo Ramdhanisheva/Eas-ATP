@@ -11,8 +11,12 @@ struct node {
 
 // MENU 6, 7, 8: Queue array kapasitas 100, isinya ID//
 const int CAP = 100;
+
 string queueArr[CAP];
 int qFront = 0, qRear = 0, qCount = 0;
+
+string stackArr[CAP];
+int top = -1;
 
 void tambahTiket(node*& head, string ticketId, string probDesc, string reporterName, string Category, int Duration, int Priority){
 
@@ -45,10 +49,17 @@ void tambahTiket(node*& head, string ticketId, string probDesc, string reporterN
 void tampilTiket(node* head){
     node* current = head;
 
-    cout << "=== DAFTAR TIKET PENDING ===" << endl;
+    if (head == nullptr) {
+        cout << "Belum ada tiket!" << endl;
+    return;
+    }
+
+    int i = 0;
+
+    cout << "=== DAFTAR TIKET ===" << endl;
 
     while (current != nullptr) {
-        if (current->Status == "PENDING") {
+         
             cout << "Ticket ID : " << current->ticketId << endl;
             cout << "Reporter  : " << current->reporterName << endl;
             cout << "Problem   : " << current->probDesc << endl;
@@ -57,10 +68,11 @@ void tampilTiket(node* head){
             cout << "Duration  : " << current->Duration << " menit" << endl;
             cout << "Status    : " << current->Status << endl;
             cout << "------------------------" << endl;
-        }
 
         current = current->next;
+        i++;
     }
+    cout << "Jumlah Tiket : " << i;
 }
 
 void ubahPending(node* head, string ticketId) {
@@ -239,6 +251,11 @@ void processNextTicket(node* head){
         return;
     }
 
+    if (top == CAP - 1) {
+        cout << "[Gagal] Stack riwayat penuh, tiket tidak diproses." << endl;
+        return;
+    }
+
     string currentId = queueArr[qFront];
     qFront = (qFront + 1) % CAP;
     qCount--;
@@ -248,7 +265,8 @@ void processNextTicket(node* head){
     if (processedTicket != nullptr) {
         processedTicket->Status = "COMPLETED";
 
-        // panggil pushStack(processedTicket) untuk menu 9 (Stack/History) di sini
+        top++;
+        stackArr[top] = currentId;
 
         cout << ">> Memproses & Menyelesaikan Tiket #" << processedTicket->ticketId
              << " (" << processedTicket->reporterName << " - "
@@ -282,6 +300,64 @@ void displayQueue(node* head){
     cout << "================================" << endl;
 }
 
+void tampilRiwayat(node* head) {
+    if (top == -1) {
+        cout << "[Info] Riwayat penyelesaian kosong." << endl;
+        return;
+    }
+
+    cout << "\n=== RIWAYAT PENYELESAIAN (TERBARU -> TERLAMA) ===" << endl;
+
+    int nomor = 1;
+    for (int i = top; i >= 0; i--) {
+        node* t = findTicketById(head, stackArr[i]);
+
+        if (t != nullptr) {
+            cout << nomor << ". ID: #" << t->ticketId
+                 << " | Pelapor: " << t->reporterName
+                 << " | Masalah: " << t->probDesc
+                 << " | Durasi: " << t->Duration << " menit" << endl;
+        }
+        nomor++;
+    }
+    cout << "=================================================" << endl;
+}
+
+void undoTiket(node* head) {
+    if (top == -1) {
+        cout << "[Info] Riwayat kosong, tidak ada yang bisa di-undo." << endl;
+        return;
+    }
+
+    if (qCount == CAP) {
+        cout << "[Gagal] Antrean penuh, undo dibatalkan." << endl;
+        return;
+    }
+
+    string ticketId = stackArr[top];
+    node* t = findTicketById(head, ticketId);
+
+    if (t == nullptr) {
+        cout << "[Error] Tiket tidak ditemukan." << endl;
+        return;
+    }
+
+    if (t->Status != "COMPLETED") {
+        cout << "[Error] Tiket tidak bisa di-undo (Status: " << t->Status << ")." << endl;
+        return;
+    }
+
+    top--;
+
+    queueArr[qRear] = ticketId;
+    qRear = (qRear + 1) % CAP;
+    qCount++;
+
+    t->Status = "QUEUED";
+
+    cout << ">> Tiket #" << ticketId << " dikembalikan ke antrean." << endl;
+}
+
 int main(){
     node* head = nullptr;
     int pilihan;
@@ -289,13 +365,15 @@ int main(){
     do {
         cout << "\n=== MENU TIKET ===" << endl;
         cout << "1. Tambah tiket" << endl;
-        cout << "2. Tampil tiket pending" << endl;
+        cout << "2. Tampil seluruh tiket" << endl;
         cout << "3. Ubah tiket pending" << endl;
         cout << "4. Hapus tiket pending" << endl;
         cout << "5. Cari tiket berdasarkan ID" << endl;
         cout << "6. Masukkan tiket ke antrean" << endl;
         cout << "7. Proses Tiket Berikutnya" << endl;
         cout << "8. Tampilkan Antrean Tiket" << endl;
+        cout << "9. Tampilkan Riwayat Penyelesaian" << endl;
+        cout << "10. Undo Penyelesaian Terakhir" << endl;
         cout << "0. Keluar" << endl;
         cout << "Pilihan: ";
         cin >> pilihan;
@@ -355,6 +433,12 @@ int main(){
         }
         else if (pilihan == 8) {
             displayQueue(head);
+        }
+        else if (pilihan == 9) {
+            tampilRiwayat(head);
+        }
+        else if (pilihan == 10) {
+            undoTiket(head);
         }
 
     } while (pilihan != 0);
