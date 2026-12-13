@@ -420,6 +420,56 @@ void sortByPriority(node* head) {
     cout << ">> Data tiket berhasil diurutkan berdasarkan Prioritas (Ascending)." << endl;
 }
 
+// Menu 12 (Selection Sort)
+void sortByDuration(node* head) {
+    if (head == nullptr || head->next == nullptr) {
+        cout << "Data tidak cukup untuk diurutkan." << endl;
+        return;
+    }
+
+    node* current = head;
+
+    while (current != nullptr) {
+        node* minimum = current;
+        node* temp = current->next;
+
+        while (temp != nullptr) {
+            if (temp->Duration < minimum->Duration) {
+                minimum = temp;
+            }
+            temp = temp->next;
+        }
+
+        if (minimum != current) {
+            int tempDuration = current->Duration;
+            current->Duration = minimum->Duration;
+            minimum->Duration = tempDuration;
+            int tempPriority = current->Priority;
+            current->Priority = minimum->Priority;
+            minimum->Priority = tempPriority;
+            string tempticketId = current->ticketId;
+            current->ticketId = minimum->ticketId;
+            minimum->ticketId = tempticketId;
+            string tempreporterName = current->reporterName;
+            current->reporterName = minimum->reporterName;
+            minimum->reporterName = tempreporterName;
+            string tempprobDesc = current->probDesc;
+            current->probDesc = minimum->probDesc;
+            minimum->probDesc = tempprobDesc;
+            string tempCategory = current->Category;
+            current->Category = minimum->Category;
+            minimum->Category = tempCategory;
+            string tempStatus = current->Status;
+            current->Status = minimum->Status;
+            minimum->Status = tempStatus;
+        }
+
+        current = current->next;
+    }
+
+    cout << ">> Data tiket berhasil diurutkan berdasarkan Durasi (Ascending)." << endl;
+}
+
 int main(){
     node* head = nullptr;
     int pilihan;
@@ -437,6 +487,7 @@ int main(){
         cout << "9. Tampilkan Riwayat Penyelesaian" << endl;
         cout << "10. Undo Penyelesaian Terakhir" << endl;
         cout << "11. Mengurutkan Berdasarkan Angka Priority" << endl;
+        cout << "12. Mengurutkan Berdasarkan Duration" << endl;
         cout << "0. Keluar" << endl;
         cout << "Pilihan: ";
         cin >> pilihan;
@@ -516,6 +567,9 @@ int main(){
         }
         else if (pilihan == 11) {
             sortByPriority(head);
+        }
+        else if (pilihan == 12) {
+            sortByDuration(head);
         }
         else if (pilihan != 0) {
             cout << "Pilihan tidak valid!" << endl;
