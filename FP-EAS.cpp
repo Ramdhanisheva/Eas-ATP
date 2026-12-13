@@ -363,6 +363,63 @@ void undoTiket(node* head) {
     cout << ">> Tiket #" << ticketId << " dikembalikan ke antrean." << endl;
 }
 
+// Menu 11 (Bubble Sort)
+void sortByPriority(node* head) {
+    if (head == nullptr || head->next == nullptr) {
+        cout << "Data tidak cukup untuk diurutkan." << endl;
+        return;
+    }
+
+    bool swapped;
+    node* current;
+    node* lastSortedBoundary = nullptr;
+
+    do {
+        swapped = false;
+        current = head;
+
+        while (current->next != lastSortedBoundary) {
+            if (current->Priority > current->next->Priority) {
+                
+                int tempDuration = current->Duration;
+                current->Duration = current->next->Duration;
+                current->next->Duration = tempDuration;
+
+                int tempPriority = current->Priority;
+                current->Priority = current->next->Priority;
+                current->next->Priority = tempPriority;
+
+                string tempId = current->ticketId;
+                current->ticketId = current->next->ticketId;
+                current->next->ticketId = tempId;
+
+                string tempReporter = current->reporterName;
+                current->reporterName = current->next->reporterName;
+                current->next->reporterName = tempReporter;
+
+                string tempProb = current->probDesc;
+                current->probDesc = current->next->probDesc;
+                current->next->probDesc = tempProb;
+
+                string tempCat = current->Category;
+                current->Category = current->next->Category;
+                current->next->Category = tempCat;
+
+                string tempStatus = current->Status;
+                current->Status = current->next->Status;
+                current->next->Status = tempStatus;
+
+                swapped = true;
+            }
+            current = current->next;
+        }
+        lastSortedBoundary = current;
+
+    } while (swapped);
+
+    cout << ">> Data tiket berhasil diurutkan berdasarkan Prioritas (Ascending)." << endl;
+}
+
 int main(){
     node* head = nullptr;
     int pilihan;
@@ -379,6 +436,7 @@ int main(){
         cout << "8. Tampilkan Antrean Tiket" << endl;
         cout << "9. Tampilkan Riwayat Penyelesaian" << endl;
         cout << "10. Undo Penyelesaian Terakhir" << endl;
+        cout << "11. Mengurutkan Berdasarkan Angka Priority" << endl;
         cout << "0. Keluar" << endl;
         cout << "Pilihan: ";
         cin >> pilihan;
@@ -455,6 +513,9 @@ int main(){
         }
         else if (pilihan == 10) {
             undoTiket(head);
+        }
+        else if (pilihan == 11) {
+            sortByPriority(head);
         }
         else if (pilihan != 0) {
             cout << "Pilihan tidak valid!" << endl;
